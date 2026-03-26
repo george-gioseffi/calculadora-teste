@@ -452,6 +452,7 @@ if (hasDOM) {
   function setCopyFeedback(active) {
     copyButton.classList.toggle("is-copied", active);
     copyLabelElement.textContent = active ? "Copied" : "Copy";
+    copyButton.setAttribute("aria-label", active ? "Resultado copiado" : "Copiar resultado atual");
   }
 
   function pulseError() {
@@ -478,6 +479,7 @@ if (hasDOM) {
     calculatorElement.dataset.tone = activeTone;
     themeLabelElement.textContent = currentTheme === "light" ? "Light" : "Dark";
     themeToggleButton.classList.toggle("is-active", currentTheme === "light");
+    themeToggleButton.setAttribute("aria-pressed", currentTheme === "light" ? "true" : "false");
 
     if (state.statusTone === "error" && !previousWasError) {
       pulseError();

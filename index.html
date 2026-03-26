@@ -5,10 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     name="description"
-    content="Calculadora web feita com HTML, CSS e JavaScript puro, com tema dark/light, teclado, historico de expressao e visual pronto para portfolio."
+    content="Portfolio-ready calculator built with HTML, CSS, and vanilla JavaScript, featuring dark and light themes, keyboard support, expression history, and clipboard actions."
   />
+  <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#07111f" data-theme-color />
-  <title>Smart Calculator</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Smart Calculator | Vanilla JavaScript Portfolio Project" />
+  <meta
+    property="og:description"
+    content="A polished calculator project built with pure HTML, CSS, and JavaScript, designed for portfolio presentation and GitHub Pages deployment."
+  />
+  <meta property="og:url" content="https://george-gioseffi.github.io/calculadora-teste/" />
+  <meta property="og:image" content="https://george-gioseffi.github.io/calculadora-teste/assets/screenshot.png" />
+  <meta property="og:site_name" content="Smart Calculator" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Smart Calculator | Vanilla JavaScript Portfolio Project" />
+  <meta
+    name="twitter:description"
+    content="Responsive calculator with theme persistence, keyboard shortcuts, clipboard actions, and portfolio-focused polish."
+  />
+  <meta name="twitter:image" content="https://george-gioseffi.github.io/calculadora-teste/assets/screenshot.png" />
+  <title>Smart Calculator | Vanilla JavaScript Portfolio Project</title>
   <script>
     (function () {
       var storageKey = "smart-calculator-theme";
@@ -39,6 +56,7 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Sora:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
+  <link rel="canonical" href="https://george-gioseffi.github.io/calculadora-teste/" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -59,6 +77,7 @@
             class="utility-button"
             data-action="toggle-theme"
             aria-label="Alternar tema claro e escuro"
+            aria-pressed="false"
           >
             <span class="utility-button__label">Theme</span>
             <span class="utility-button__value" data-theme-label>Dark</span>
@@ -68,19 +87,20 @@
 
       <div class="display-shell" aria-live="polite" aria-atomic="true">
         <div class="display-toolbar">
-          <div class="display-history" data-history>Nova operacao</div>
+          <div class="display-history" data-history aria-label="Historico da expressao">Nova operacao</div>
           <button
             type="button"
             class="mini-button"
             data-action="copy-result"
             aria-label="Copiar resultado atual"
+            aria-controls="display"
           >
             <span data-copy-label>Copy</span>
           </button>
         </div>
 
-        <output id="display" class="display-value" data-display data-size="xl">0</output>
-        <div class="display-status" data-status>Use os botoes ou o teclado</div>
+        <output id="display" class="display-value" data-display data-size="xl" aria-label="Resultado atual">0</output>
+        <div class="display-status" data-status role="status">Use os botoes ou o teclado</div>
       </div>
 
       <div class="keys" role="group" aria-label="Teclas da calculadora">
