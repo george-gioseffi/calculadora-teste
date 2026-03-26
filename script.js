@@ -3,6 +3,11 @@ const hasDOM = typeof document !== "undefined";
 const DEFAULT_HISTORY = "Nova operacao";
 const DEFAULT_STATUS = "Use os botoes ou o teclado";
 const MAX_INPUT_LENGTH = 16;
+const THEME_STORAGE_KEY = "smart-calculator-theme";
+const THEME_COLOR_MAP = {
+  dark: "#07111f",
+  light: "#f6f9ff",
+};
 const OPERATOR_SYMBOLS = {
   "/": "/",
   "*": "x",
@@ -367,34 +372,118 @@ class CalculatorCore {
   }
 }
 
+async function copyTextToClipboard(text) {
+  if (!hasDOM) {
+    return false;
+  }
+
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+
+  const helper = document.createElement("textarea");
+  helper.value = text;
+  helper.setAttribute("readonly", "");
+  helper.style.position = "fixed";
+  helper.style.opacity = "0";
+  helper.style.pointerEvents = "none";
+  document.body.appendChild(helper);
+  helper.select();
+
+  const copied = document.execCommand("copy");
+  document.body.removeChild(helper);
+  return copied;
+}
+
 if (hasDOM) {
   const calculatorElement = document.querySelector("[data-calculator]");
   const displayElement = document.querySelector("[data-display]");
   const historyElement = document.querySelector("[data-history]");
   const statusElement = document.querySelector("[data-status]");
   const keyContainer = document.querySelector(".keys");
+  const copyButton = document.querySelector('[data-action="copy-result"]');
+  const copyLabelElement = document.querySelector("[data-copy-label]");
+  const themeToggleButton = document.querySelector('[data-action="toggle-theme"]');
+  const themeLabelElement = document.querySelector("[data-theme-label]");
+  const themeColorMeta = document.querySelector("[data-theme-color]");
   const calculator = new CalculatorCore();
+
   let errorPulseTimer = null;
+  let transientStatus = null;
+  let transientStatusTimer = null;
+  let copyFeedbackTimer = null;
+  let previousWasError = false;
+
+  function getActiveTheme() {
+    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  }
+
+  function syncThemeColorMeta(theme) {
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute("content", THEME_COLOR_MAP[theme] || THEME_COLOR_MAP.dark);
+    }
+  }
+
+  function applyTheme(theme, persist = true) {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    syncThemeColorMeta(theme);
+
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch (error) {
+        // Ignore storage issues and keep the theme in-memory.
+      }
+    }
+  }
+
+  function setTransientStatus(message, tone = "success", duration = 1400) {
+    transientStatus = { message, tone };
+    render();
+    clearTimeout(transientStatusTimer);
+    transientStatusTimer = window.setTimeout(() => {
+      transientStatus = null;
+      render();
+    }, duration);
+  }
+
+  function setCopyFeedback(active) {
+    copyButton.classList.toggle("is-copied", active);
+    copyLabelElement.textContent = active ? "Copied" : "Copy";
+  }
+
+  function pulseError() {
+    calculatorElement.classList.remove("is-error");
+    void calculatorElement.offsetWidth;
+    calculatorElement.classList.add("is-error");
+
+    clearTimeout(errorPulseTimer);
+    errorPulseTimer = window.setTimeout(() => {
+      calculatorElement.classList.remove("is-error");
+    }, 320);
+  }
 
   function render() {
     const state = calculator.getState();
+    const activeTone = transientStatus ? transientStatus.tone : state.statusTone;
+    const activeStatus = transientStatus ? transientStatus.message : state.statusMessage;
+    const currentTheme = getActiveTheme();
 
     displayElement.textContent = state.displayValue;
     displayElement.dataset.size = state.displaySize;
     historyElement.textContent = state.historyValue;
-    statusElement.textContent = state.statusMessage;
-    calculatorElement.dataset.tone = state.statusTone;
+    statusElement.textContent = activeStatus;
+    calculatorElement.dataset.tone = activeTone;
+    themeLabelElement.textContent = currentTheme === "light" ? "Light" : "Dark";
+    themeToggleButton.classList.toggle("is-active", currentTheme === "light");
 
-    if (state.statusTone === "error") {
-      calculatorElement.classList.remove("is-error");
-      void calculatorElement.offsetWidth;
-      calculatorElement.classList.add("is-error");
-
-      clearTimeout(errorPulseTimer);
-      errorPulseTimer = window.setTimeout(() => {
-        calculatorElement.classList.remove("is-error");
-      }, 320);
+    if (state.statusTone === "error" && !previousWasError) {
+      pulseError();
     }
+
+    previousWasError = state.statusTone === "error";
   }
 
   function flashButton(button) {
@@ -442,6 +531,37 @@ if (hasDOM) {
     return null;
   }
 
+  async function handleCopyResult() {
+    const { displayValue } = calculator.getState();
+
+    if (displayValue === "Error") {
+      setTransientStatus("Nada valido para copiar", "warning");
+      return;
+    }
+
+    try {
+      const copied = await copyTextToClipboard(displayValue);
+
+      if (!copied) {
+        setTransientStatus("Nao foi possivel copiar", "warning");
+        return;
+      }
+
+      setCopyFeedback(true);
+      clearTimeout(copyFeedbackTimer);
+      copyFeedbackTimer = window.setTimeout(() => setCopyFeedback(false), 1200);
+      setTransientStatus("Resultado copiado", "success");
+    } catch (error) {
+      setTransientStatus("Nao foi possivel copiar", "warning");
+    }
+  }
+
+  function handleThemeToggle() {
+    const nextTheme = getActiveTheme() === "dark" ? "light" : "dark";
+    applyTheme(nextTheme, true);
+    setTransientStatus(nextTheme === "light" ? "Tema claro ativado" : "Tema escuro ativado", "success");
+  }
+
   function handleAction(action) {
     switch (action) {
       case "clear":
@@ -465,6 +585,9 @@ if (hasDOM) {
 
     render();
   }
+
+  applyTheme(getActiveTheme(), false);
+  setCopyFeedback(false);
 
   keyContainer.addEventListener("click", (event) => {
     const button = event.target.closest(".key");
@@ -492,8 +615,23 @@ if (hasDOM) {
     handleAction(button.dataset.action);
   });
 
+  copyButton.addEventListener("click", () => {
+    handleCopyResult();
+  });
+
+  themeToggleButton.addEventListener("click", () => {
+    handleThemeToggle();
+  });
+
   document.addEventListener("keydown", (event) => {
     const { key } = event;
+
+    if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === "c") {
+      event.preventDefault();
+      handleCopyResult();
+      return;
+    }
+
     const button = getButtonForKey(key);
 
     if (!button) {
@@ -564,6 +702,7 @@ if (hasDOM) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     CalculatorCore,
+    copyTextToClipboard,
     formatOperator,
   };
 }
