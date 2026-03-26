@@ -1,23 +1,22 @@
-﻿# Simple Calculator
+# Smart Calculator
 
-Calculadora web simples feita com HTML, CSS e JavaScript puro.
+Calculadora web leve feita com HTML, CSS e JavaScript puro, agora com visual mais profissional, historico curto de expressao e interacoes mais robustas para uso no mouse e no teclado.
 
-## Como usar
+## Funcionalidades
 
-1. Abra o arquivo `index.html` no navegador.
-2. Clique nos botoes ou use o teclado.
+- Display com historico, status e ajuste dinamico do tamanho do texto
+- Operacoes `+`, `-`, `*`, `/`, `%`, `+/-`, `=`, limpar tudo e backspace
+- Suporte a teclado com `Enter`, `Backspace`, `Escape`, `%` e operadores
+- Tratamento amigavel para divisao por zero e entradas longas
+- Layout responsivo com microinteracoes suaves
 
-## Recursos
+## Como abrir localmente
 
-- Visor de resultado
-- Numeros, `+`, `-`, `*`, `/`, `=`, `C` e `DEL`
-- Suporte a teclado
-- Layout responsivo
+1. Entre na pasta do projeto.
+2. Abra o arquivo `index.html` no navegador.
 
-## Atalhos de teclado
+## Tecnologias usadas
 
-- `0-9` e `.`: entrada numerica
-- `+`, `-`, `*`, `/`: operadores
-- `Enter` ou `=`: calcular
-- `Backspace`: apagar ultimo caractere
-- `Escape` ou `C`: limpar
+- HTML5
+- CSS3
+- JavaScript (ES6)
