@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="calculator" aria-label="Calculator">
+      <header class="calculator-header">
+        <h1>Calculator</h1>
+        <p>HTML CSS JS</p>
+      </header>
+
+      <label class="visually-hidden" for="display">Display</label>
+      <input id="display" class="display" type="text" value="0" readonly data-display />
+
+      <div class="keys" role="group" aria-label="Calculator keys">
+        <button type="button" class="key key-action" data-action="clear">C</button>
+        <button type="button" class="key key-action" data-action="backspace">DEL</button>
+        <button type="button" class="key key-operator" data-operator="/">/</button>
+        <button type="button" class="key key-operator" data-operator="*">*</button>
+
+        <button type="button" class="key" data-number="7">7</button>
+        <button type="button" class="key" data-number="8">8</button>
+        <button type="button" class="key" data-number="9">9</button>
+        <button type="button" class="key key-operator" data-operator="-">-</button>
+
+        <button type="button" class="key" data-number="4">4</button>
+        <button type="button" class="key" data-number="5">5</button>
+        <button type="button" class="key" data-number="6">6</button>
+        <button type="button" class="key key-operator" data-operator="+">+</button>
+
+        <button type="button" class="key" data-number="1">1</button>
+        <button type="button" class="key" data-number="2">2</button>
+        <button type="button" class="key" data-number="3">3</button>
+        <button type="button" class="key" data-number=".">.</button>
+
+        <button type="button" class="key key-zero" data-number="0">0</button>
+        <button type="button" class="key key-equals" data-action="equals">=</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
